@@ -27,6 +27,7 @@ import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import DeleteMonthModal from '../components/DeleteMonthModal';
 import ReceiptModal from '../components/ReceiptModal';
 import LoadingSpinner from '../components/LoadingSpinner';
+import PageHeroBanner from '../components/common/PageHeroBanner';
 
 export default function TodayBill() {
   const autoDateTime = useAutoDateTime();
@@ -315,7 +316,7 @@ export default function TodayBill() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-20 space-y-8 animate-fade-in">
+    <div className="w-full px-4 sm:px-6 lg:px-10 pt-6 pb-12 space-y-6 animate-fade-in">
       {/* Toast Alert */}
       <ToastNotification
         message={toast.message}
@@ -357,15 +358,16 @@ export default function TodayBill() {
         bill={receiptModal.bill}
       />
 
-      {/* Top Title */}
-      <div className="flex items-center gap-3 mb-2">
-        <div className="p-2.5 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
-          <FiFileText className="w-6 h-6 stroke-[2.2]" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
-          Today's Bill
-        </h1>
-      </div>
+      {/* Top Cinematic Hero Banner */}
+      <PageHeroBanner
+        title="Today's Bill"
+        subtitle="“Every cup served with warmth deserves an effortless, accurate bill.”"
+        icon={FiFileText}
+        badgeText="Counter POS"
+        image="/artisan-latte.jpg"
+        rightStatLabel="Today's Billing Total"
+        rightStatValue={`₹${todayTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+      />
 
       {/* Adding for previous date badge */}
       {targetGroupDate && !isEditing && (
@@ -388,7 +390,7 @@ export default function TodayBill() {
       )}
 
       {/* Card 1: Form Card */}
-      <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-5">
+      <div className="luxury-card p-6 sm:p-7 space-y-5">
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Row 1: Bill Name & Bill Amount */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

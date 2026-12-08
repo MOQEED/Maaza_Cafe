@@ -31,18 +31,18 @@ export default function TableToolbar({
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 shadow-xs space-y-3 mb-6">
+    <div className="luxury-card p-5 space-y-3.5 mb-6">
       {/* Search Input Row, Date Picker & Month Picker */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-3">
         {/* Search */}
-        <div className="relative flex-1">
+        <div className="relative sm:col-span-2 lg:flex-1">
           <FiSearch className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={placeholder}
-            className="form-input-box pl-9 text-xs"
+            className="form-input-box pl-10 text-xs"
           />
           {search && (
             <button

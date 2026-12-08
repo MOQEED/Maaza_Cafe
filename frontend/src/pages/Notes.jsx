@@ -27,6 +27,7 @@ import ToastNotification from '../components/common/ToastNotification';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import DeleteMonthModal from '../components/DeleteMonthModal';
 import LoadingSpinner from '../components/LoadingSpinner';
+import PageHeroBanner from '../components/common/PageHeroBanner';
 
 const CATEGORIES = [
   'General',
@@ -310,7 +311,7 @@ export default function Notes() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-20 space-y-8 animate-fade-in">
+    <div className="w-full px-4 sm:px-6 lg:px-10 pt-6 pb-12 space-y-6 animate-fade-in">
       {/* Toast Alert */}
       <ToastNotification
         message={toast.message}
@@ -347,20 +348,16 @@ export default function Notes() {
         loading={deletingMonth}
       />
 
-      {/* Top Title */}
-      <div className="flex items-center gap-3 mb-2">
-        <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
-          <FiBookOpen className="w-6 h-6 stroke-[2.2]" />
-        </div>
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
-            Daily Notes & Shift Handover
-          </h1>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Log shift tasks, supplier instructions, maintenance items, and operational notes
-          </p>
-        </div>
-      </div>
+      {/* Top Cinematic Hero Banner */}
+      <PageHeroBanner
+        title="Daily Notes & Shift Handover"
+        subtitle="“Clear communication between shifts keeps every guest smiling.”"
+        icon={FiBookOpen}
+        badgeText="Shift Handover"
+        image="/cafe-hero.jpg"
+        rightStatLabel="Today's Notes"
+        rightStatValue={`${todayNotesCount} ${todayNotesCount === 1 ? 'Note' : 'Notes'}`}
+      />
 
       {/* Historical Date Notice */}
       {targetGroupDate && !isEditing && (
@@ -383,7 +380,7 @@ export default function Notes() {
       )}
 
       {/* Form Card */}
-      <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-5">
+      <div className="luxury-card p-6 sm:p-7 space-y-5">
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Row 1: Title & Category */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

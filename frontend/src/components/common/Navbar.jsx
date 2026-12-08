@@ -2,19 +2,13 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiCoffee,
-  FiGrid,
-  FiShoppingCart,
-  FiCreditCard,
-  FiFileText,
-  FiArchive,
-  FiSettings,
   FiLogOut,
   FiLogIn,
   FiSun,
   FiMoon,
   FiMenu,
   FiX,
-  FiBookOpen,
+  FiSettings,
 } from 'react-icons/fi';
 import { useAuth } from '../../context/useAuth';
 import { getThemePreference, setThemePreference } from '../../utils/cookies';
@@ -26,7 +20,6 @@ export default function Navbar() {
   const { isAuth, user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Dark mode state using cookies and classList
   const [isDark, setIsDark] = useState(() => {
     return document.documentElement.classList.contains('dark') || getThemePreference() === 'dark';
   });
@@ -44,13 +37,13 @@ export default function Navbar() {
   };
 
   const navLinks = [
-    { to: '/', label: 'Dashboard', icon: FiGrid },
-    { to: '/daily-items', label: 'Daily Items', icon: FiShoppingCart },
-    { to: '/spending', label: 'Spending', icon: FiCreditCard },
-    { to: '/today-bill', label: "Today's Bill", icon: FiFileText },
-    { to: '/bills-history', label: 'Bills History', icon: FiArchive },
-    { to: '/notes', label: 'Notes', icon: FiBookOpen },
-    { to: '/admin', label: 'Admin', icon: FiSettings },
+    { to: '/', label: 'Dashboard' },
+    { to: '/daily-items', label: 'Daily Items' },
+    { to: '/spending', label: 'Spending' },
+    { to: '/today-bill', label: "Today's Bill" },
+    { to: '/bills-history', label: 'Bills History' },
+    { to: '/notes', label: 'Notes' },
+    { to: '/admin', label: 'Admin' },
   ];
 
   const handleLogout = () => {
@@ -62,104 +55,98 @@ export default function Navbar() {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-stone-900/95 border-b border-stone-200/80 dark:border-stone-800 backdrop-blur-md transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 w-full bg-white/90 dark:bg-[#14100d]/92 border-b border-[var(--border-subtle)] backdrop-blur-xl transition-colors">
+      <div className="w-full px-4 sm:px-6 lg:px-10">
         <div className="flex items-center justify-between h-16">
-          {/* Logo & Cafe Brand */}
+          {/* Clean Brand Mark */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 focus:outline-none group"
+            className="flex items-center gap-2 focus:outline-none group shrink-0"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-amber-700 to-amber-900 text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
-              <div className="absolute -top-1 left-2.5 flex gap-0.5 pointer-events-none">
-                <span className="w-0.5 h-1.5 bg-amber-300 rounded-full steam-element" />
-                <span className="w-0.5 h-2 bg-amber-200 rounded-full steam-element" />
-              </div>
-              <FiCoffee className="w-5 h-5 text-amber-200" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#ea580c] to-[#c2410c] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0">
+              <FiCoffee className="w-4 h-4" />
             </div>
-
-            <div>
-              <div className="text-sm font-black text-stone-900 dark:text-white leading-tight">
-                Maaza Cafe
-              </div>
-              <div className="text-[10px] text-stone-400 dark:text-stone-500 font-medium">
-                Management System
-              </div>
+            <div className="flex items-baseline gap-1">
+              <span className="font-script text-xl sm:text-2xl text-amber-700 dark:text-amber-400 leading-none">
+                Maaza
+              </span>
+              <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-stone-900 dark:text-white leading-none">
+                Cafe
+              </span>
             </div>
           </Link>
 
-          {/* Center Navigation Pills */}
-          <nav className="hidden md:flex items-center gap-1.5">
+          {/* Clean Center Navigation Links with Active Underline */}
+          <nav className="hidden lg:flex items-center gap-6">
             {navLinks.map((link) => {
-              const Icon = link.icon;
               const active = isActive(link.to);
               return (
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                  className={`relative py-2 text-[12px] font-bold uppercase tracking-[0.08em] transition-colors ${
                     active
-                      ? 'bg-[#276749] text-white shadow-xs'
-                      : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800/60'
+                      ? 'text-orange-600 dark:text-amber-400'
+                      : 'text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{link.label}</span>
+                  {link.label}
+                  {active && (
+                    <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-orange-600 dark:bg-amber-400" />
+                  )}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Action Items */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Install App Button */}
+          {/* Clean Right Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <InstallAppButton />
 
-            {/* Dark Mode Icon */}
             <button
               onClick={toggleDarkMode}
-              className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-amber-400 transition-colors cursor-pointer"
+              className="p-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-stone-600 dark:text-amber-300 hover:text-orange-600 dark:hover:text-amber-200 transition-colors cursor-pointer"
               title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label="Toggle Theme"
             >
-              {isDark ? <FiSun className="w-4 h-4 text-amber-400" /> : <FiMoon className="w-4 h-4" />}
+              {isDark ? <FiSun className="w-4 h-4" /> : <FiMoon className="w-4 h-4" />}
             </button>
 
-            {/* Auth Button */}
             {isAuth ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Link
                   to="/admin"
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 bg-stone-100 dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-900 dark:hover:text-amber-300 border border-stone-200 dark:border-stone-700 transition-all cursor-pointer shadow-2xs active:scale-95"
-                  title="Click to change your Login ID and Password"
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-200 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] hover:border-orange-400 transition-colors"
+                  title="Admin Settings"
                 >
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="font-medium">{user?.username || 'admin'}</span>
-                  <FiSettings className="w-3.5 h-3.5 text-stone-400 group-hover:text-amber-500" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span>{user?.username || 'admin'}</span>
+                  <FiSettings className="w-3.5 h-3.5 text-stone-400" />
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="px-2.5 sm:px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Logout"
                 >
                   <FiLogOut className="w-3.5 h-3.5" />
-                  <span>Logout</span>
+                  <span className="hidden sm:inline">Logout</span>
                 </button>
               </div>
             ) : (
               <Link
                 to="/login"
-                className="bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+                className="px-3 sm:px-4 py-2 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-xs transition-colors"
               >
                 <FiLogIn className="w-3.5 h-3.5" />
                 <span>Login</span>
               </Link>
             )}
 
-            {/* Mobile Burger Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-1.5 rounded-lg text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+              className="lg:hidden p-2 rounded-lg text-stone-700 dark:text-stone-200 hover:bg-[var(--bg-subtle)] cursor-pointer"
+              aria-label="Toggle Menu"
             >
               {mobileMenuOpen ? <FiX className="w-5 h-5" /> : <FiMenu className="w-5 h-5" />}
             </button>
@@ -167,25 +154,23 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Tablet / Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-3 space-y-1.5 animate-fade-in">
+        <div className="lg:hidden border-t border-[var(--border-subtle)] bg-white dark:bg-[#16120f] px-4 py-3 space-y-1 animate-fade-in">
           {navLinks.map((link) => {
-            const Icon = link.icon;
             const active = isActive(link.to);
             return (
               <Link
                 key={link.to}
                 to={link.to}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold ${
+                className={`block px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${
                   active
-                    ? 'bg-[#276749] text-white'
-                    : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                    ? 'bg-orange-600 text-white'
+                    : 'text-stone-700 dark:text-stone-300 hover:bg-[var(--bg-subtle)]'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{link.label}</span>
+                {link.label}
               </Link>
             );
           })}

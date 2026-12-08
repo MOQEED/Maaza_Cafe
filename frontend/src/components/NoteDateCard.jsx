@@ -53,15 +53,20 @@ export default function NoteDateCard({
   return (
     <div
       id={containerId}
-      className="rounded-2xl border border-stone-200/90 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-xs overflow-hidden transition-all mb-6 card-hover"
+      className="luxury-card overflow-hidden mb-6 card-hover"
     >
       {/* Date Header matching the system's DateCart header */}
-      <div className="px-5 py-3.5 bg-white dark:bg-stone-900 flex items-center justify-between border-b border-stone-100 dark:border-stone-800">
-        <div className="flex items-center gap-2">
-          <FiBookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="font-extrabold text-sm sm:text-base text-emerald-700 dark:text-emerald-400">
-            {date} {isToday ? '(Today)' : ''}
+      <div className="px-5 py-4 bg-gradient-to-r from-[#fdfbf7] to-white dark:from-[#1b1612] dark:to-[#161310] flex items-center justify-between border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-2.5">
+          <FiBookOpen className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+          <h3 className="font-extrabold text-sm sm:text-base text-emerald-800 dark:text-emerald-400 tabular-nums">
+            {date}
           </h3>
+          {isToday && (
+            <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/50">
+              Today
+            </span>
+          )}
           <span className="text-xs text-stone-400 dark:text-stone-500 font-medium">
             ({notes.length} {notes.length === 1 ? 'note' : 'notes'})
           </span>
@@ -93,8 +98,88 @@ export default function NoteDateCard({
         </div>
       </div>
 
-      {/* Notes Table */}
-      <div className="overflow-x-auto">
+      {/* Mobile Card View (< 768px) */}
+      <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+        {notes.length === 0 ? (
+          <div className="text-center py-8 px-4 text-stone-400 text-xs">
+            No notes recorded for this date.
+          </div>
+        ) : (
+          notes.map((note) => {
+            const categoryClass = CATEGORY_STYLES[note.category] || CATEGORY_STYLES.General;
+            return (
+              <div key={`mn-${note._id || note.id}`} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1 min-w-0">
+                    <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border ${categoryClass}`}>
+                      {note.category || 'General'}
+                    </span>
+                    <div className="font-bold text-sm text-stone-900 dark:text-white break-words">
+                      {note.title}
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-mono text-stone-400 shrink-0">
+                    {note.time || ''}
+                  </span>
+                </div>
+
+                <p className="text-xs text-stone-600 dark:text-stone-300 whitespace-pre-wrap">
+                  {note.content}
+                </p>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-1.5">
+                    {onImageClick && note.image && (
+                      <button
+                        onClick={() => onImageClick(note.image, note.title)}
+                        type="button"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[11px] font-semibold text-stone-600 dark:text-stone-300 flex items-center gap-1 cursor-pointer"
+                      >
+                        <FiSearch className="w-3 h-3" />
+                        <span>Attach</span>
+                      </button>
+                    )}
+                    <EditStatusBadge
+                      editCount={note.editCount || (Array.isArray(note.editHistory) ? note.editHistory.length : 0)}
+                      lastEdited={
+                        (Array.isArray(note.editHistory) && note.editHistory.length > 0 && note.editHistory[note.editHistory.length - 1]?.timestamp) ||
+                        note.updatedDate
+                      }
+                      onClick={() => onHistoryClick && onHistoryClick(note)}
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {onEdit && (
+                      <button
+                        onClick={() => onEdit(note)}
+                        type="button"
+                        className="btn-action-edit cursor-pointer"
+                        title="Edit note"
+                      >
+                        <FiEdit2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button
+                        onClick={() => onDelete(note._id || note.id, note.title)}
+                        type="button"
+                        className="btn-action-delete cursor-pointer"
+                        title="Delete note"
+                      >
+                        <FiTrash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Tablet & Desktop Table View (>= 768px) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="teal-header-table">
           <thead>
             <tr>

@@ -66,11 +66,12 @@ export default function InstallAppButton({ className = '' }) {
     <>
       <button
         onClick={handleInstallClick}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-sm transition-all transform active:scale-95 cursor-pointer ${className}`}
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-amber-50 bg-gradient-to-r from-[#9a5b13] via-[#b46914] to-[#c97a16] hover:from-[#834c0e] hover:to-[#b46914] border border-amber-300/30 shadow-[0_2px_8px_rgba(180,105,20,0.28)] transition-all transform active:scale-95 cursor-pointer ${className}`}
         title="Install Maaza Cafe as an App on your device"
       >
-        <FiDownload className="w-3.5 h-3.5 animate-bounce" />
-        <span>Install App</span>
+        <FiDownload className="w-3.5 h-3.5" />
+        <span className="hidden sm:inline">Install App</span>
+        <span className="sm:hidden">App</span>
       </button>
 
       {/* Guide Modal for iOS or manual install */}

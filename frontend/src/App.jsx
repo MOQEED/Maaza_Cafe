@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/common/Navbar';
@@ -12,15 +12,25 @@ import BillsHistory from './pages/BillsHistory';
 import Notes from './pages/Notes';
 import AdminSettings from './pages/AdminSettings';
 import Login from './pages/Login';
+import { getThemePreference } from './utils/cookies';
 
 export default function App() {
+  useEffect(() => {
+    const savedTheme = getThemePreference();
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
+
   return (
     <AuthProvider>
       <BrowserRouter>
         <div className="min-h-screen flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-300">
           <Navbar />
 
-          <main className="flex-1 pb-16 md:pb-0">
+          <main className="flex-1 pb-24 md:pb-8">
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Dashboard />} />
@@ -29,7 +39,7 @@ export default function App() {
               <Route path="/today-bill" element={<TodayBill />} />
               <Route path="/notes" element={<Notes />} />
 
-              {/* Protected Routes (React Router 7 Protected Route Pattern) */}
+              {/* Protected Routes */}
               <Route
                 path="/spending"
                 element={
@@ -71,13 +81,7 @@ export default function App() {
             </Routes>
           </main>
 
-          {/* Fixed Mobile Bottom Navigation for Phone / Tablet */}
           <MobileBottomNav />
-
-          {/* Clean Cafe Footer */}
-          <footer className="py-8 text-center text-xs text-stone-400 dark:text-stone-500 mb-14 md:mb-0">
-            <p>© 2026 Maaza Cafe Management System • Built with React 19 & Vite 6</p>
-          </footer>
         </div>
       </BrowserRouter>
     </AuthProvider>

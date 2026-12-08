@@ -31,7 +31,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-stone-900/95 border-t border-stone-200/90 dark:border-stone-800/90 backdrop-blur-md shadow-[0_-4px_16px_rgba(0,0,0,0.06)] px-2 py-1 flex items-center justify-around"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#14100d]/95 border-t border-[#e6ddd0] dark:border-amber-900/30 backdrop-blur-xl shadow-[0_-6px_24px_rgba(28,20,12,0.08)] px-1 py-1.5 flex items-center justify-between"
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.35rem)' }}
     >
       {navItems.map((item) => {
@@ -41,9 +41,9 @@ export default function MobileBottomNav() {
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
+              `flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all ${
                 isActive
-                  ? 'text-[#276749] dark:text-emerald-400 font-bold scale-105'
+                  ? 'text-[#166534] dark:text-amber-400 font-bold'
                   : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 font-medium'
               }`
             }
@@ -51,15 +51,15 @@ export default function MobileBottomNav() {
             {({ isActive }) => (
               <>
                 <div
-                  className={`p-1 rounded-lg transition-colors ${
+                  className={`p-1.5 rounded-xl transition-colors ${
                     isActive
-                      ? 'bg-emerald-100/70 dark:bg-emerald-950/60'
+                      ? 'bg-gradient-to-br from-emerald-50 to-amber-50 dark:from-emerald-950/60 dark:to-amber-950/50 border border-emerald-200/70 dark:border-amber-700/40 shadow-2xs'
                       : 'bg-transparent'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
                 </div>
-                <span className="text-[10px] leading-none mt-0.5 tracking-tight">
+                <span className="text-[9.5px] leading-none mt-1 tracking-tight truncate max-w-full px-0.5">
                   {item.label}
                 </span>
               </>

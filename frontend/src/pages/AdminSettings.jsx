@@ -12,6 +12,7 @@ import { ClipLoader } from 'react-spinners';
 import { useAuth } from '../context/useAuth';
 import { updateAdminCredentials } from '../services/api';
 import ToastNotification from '../components/common/ToastNotification';
+import PageHeroBanner from '../components/common/PageHeroBanner';
 
 export default function AdminSettings() {
   const { user, updateUserSession } = useAuth();
@@ -88,25 +89,26 @@ export default function AdminSettings() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-20 space-y-8 animate-fade-in">
+    <div className="w-full px-4 sm:px-6 lg:px-10 pt-6 pb-12 space-y-6 animate-fade-in">
       <ToastNotification
         message={toast.message}
         type={toast.type}
         onClose={() => setToast({ message: '', type: 'success' })}
       />
 
-      {/* Top Title */}
-      <div className="flex items-center gap-3 mb-2">
-        <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
-          <FiSettings className="w-6 h-6 stroke-[2.2]" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
-          Admin Settings
-        </h1>
-      </div>
+      {/* Top Cinematic Hero Banner */}
+      <PageHeroBanner
+        title="Admin Settings"
+        subtitle="“Protect your cafe's financial records and manage administrative credentials.”"
+        icon={FiSettings}
+        badgeText="Security Vault"
+        image="/cafe-ledger.jpg"
+        rightStatLabel="Active Manager"
+        rightStatValue={user?.username || currentUsername}
+      />
 
       {/* Main Settings Card */}
-      <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-5">
+      <div className="luxury-card p-6 sm:p-7 space-y-5">
         {/* Purple current username pill */}
         <div className="p-4 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/60 flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-purple-900 dark:text-purple-300">
