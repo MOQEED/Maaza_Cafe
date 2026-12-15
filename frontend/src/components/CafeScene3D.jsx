@@ -25,10 +25,18 @@ const SCENE_MOODS = {
   },
 };
 
+function getMoodByTime() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'golden';
+  return 'night';
+}
+
 export default function CafeScene3D() {
   const mountRef = useRef(null);
-  const moodRef = useRef('golden');
-  const [mood, setMood] = useState('golden');
+  const [mood, setMood] = useState(() => getMoodByTime());
+  const moodRef = useRef(mood);
+  const manualOverrideRef = useRef(false);
   const [webglError] = useState(() => {
     try {
       const canvas = document.createElement('canvas');
@@ -42,12 +50,23 @@ export default function CafeScene3D() {
     keyLight: null,
     rimLight: null,
     ambientLight: null,
-    targetCamPos: new THREE.Vector3(0.8, 2.15, 4.15),
+    targetCamPos: new THREE.Vector3(...SCENE_MOODS[getMoodByTime()].camPos),
     isDragging: false,
     prevPointer: { x: 0, y: 0 },
     userRotY: 0.35,
     userRotX: 0.08,
   });
+
+  // Auto-update mood based on real local time unless manually overridden
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!manualOverrideRef.current) {
+        const current = getMoodByTime();
+        setMood((prev) => (prev === current ? prev : current));
+      }
+    }, 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     moodRef.current = mood;
@@ -416,7 +435,10 @@ export default function CafeScene3D() {
             <button
               key={key}
               type="button"
-              onClick={() => setMood(key)}
+              onClick={() => {
+                manualOverrideRef.current = true;
+                setMood(key);
+              }}
               className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wide transition-all cursor-pointer ${
                 active
                   ? 'bg-[#ea580c] text-white shadow-sm'

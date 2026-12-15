@@ -68,6 +68,7 @@ export default function Dashboard() {
 
   const todayDailyTotal = stats.todayItemsTotal || 0;
   const todayBillsSum = stats.todayBillsTotal || stats.todayHistBillsTotal || 0;
+  const todayHistBillsSum = stats.todayHistBillsTotal ?? stats.billsHistoryTotal ?? 0;
   const todaySpendingSum = stats.todaySpendingTotal || 0;
 
   const summaryCards = [
@@ -102,7 +103,7 @@ export default function Dashboard() {
       title: 'Bills History',
       subtitle: 'Archived monthly statements',
       amount: isAuth
-        ? `₹${todayBillsSum.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+        ? `₹${todayHistBillsSum.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
         : '••••••',
       icon: FiArchive,
       actionText: 'View Archive',
