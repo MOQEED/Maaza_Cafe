@@ -37,37 +37,23 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await axios.post(
         `${apiUrl}/api/login`,
-        { username, password },
-        { headers: { 'Content-Type': 'application/json' }, timeout: 10000 }
+        { username: username.trim(), password },
+        { headers: { 'Content-Type': 'application/json' }, timeout: 15000 }
       );
 
       const data = response.data;
-      if (data && data.success) {
+      if (data && data.success && data.token) {
         setToken(data.token);
         setUser(data.user);
         return { success: true, user: data.user };
-      } else {
-        if (username === 'admin' && password === 'admin123') {
-          const mockToken = 'demo-jwt-token-' + Date.now();
-          const mockUser = { username: 'admin', role: 'admin' };
-          setToken(mockToken);
-          setUser(mockUser);
-          return { success: true, user: mockUser, isMock: true };
-        }
-        return { success: false, message: data?.message || 'Invalid credentials' };
       }
+
+      return { success: false, message: data?.message || 'Invalid username or password' };
     } catch (err) {
-      if (username === 'admin' && password === 'admin123') {
-        const mockToken = 'demo-jwt-token-' + Date.now();
-        const mockUser = { username: 'admin', role: 'admin' };
-        setToken(mockToken);
-        setUser(mockUser);
-        return { success: true, user: mockUser, isMock: true };
-      }
       const errMsg =
         err?.response?.data?.message ||
         err?.message ||
-        'Server connection failed and credentials do not match default admin.';
+        'Unable to reach server. Please try again.';
       return { success: false, message: errMsg };
     }
   };

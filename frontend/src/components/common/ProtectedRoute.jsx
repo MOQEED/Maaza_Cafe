@@ -50,7 +50,7 @@ export default function ProtectedRoute({ children, fallbackMode = 'card' }) {
           </div>
 
           <div className="text-xs text-stone-400 dark:text-stone-500 pt-2 border-t border-[var(--border-subtle)]">
-            Default Manager Login: <span className="font-mono font-semibold text-stone-700 dark:text-amber-300">admin</span> / <span className="font-mono font-semibold text-stone-700 dark:text-amber-300">admin123</span>
+            Protected Manager Operations Area
           </div>
         </div>
       </div>

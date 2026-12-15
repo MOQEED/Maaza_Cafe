@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 
 const generateToken = (id, username) => {
@@ -23,15 +23,22 @@ export const login = async (req, res) => {
       });
     }
 
+    const trimmedUsername = username.trim();
     const defaultAdminUser = process.env.ADMIN_USERNAME || 'admin';
     const defaultAdminPass = process.env.ADMIN_PASSWORD || 'admin123';
 
-    // 1. Try DB lookup
+    // 1. Check DB state & look up user
     let user = null;
+    let userCount = 0;
+    let dbAvailable = false;
+
     try {
-      user = await User.findOne({ username });
-    } catch {
-      user = null;
+      userCount = await User.countDocuments();
+      dbAvailable = true;
+      user = await User.findOne({ username: trimmedUsername });
+    } catch (dbErr) {
+      console.warn('Database lookup warning during login:', dbErr.message);
+      dbAvailable = false;
     }
 
     if (user) {
@@ -39,7 +46,7 @@ export const login = async (req, res) => {
       if (!isMatch) {
         return res.status(401).json({
           success: false,
-          message: 'Invalid credentials',
+          message: 'Invalid username or password',
         });
       }
 
@@ -55,8 +62,31 @@ export const login = async (req, res) => {
       });
     }
 
-    // 2. Fallback to default admin check
-    if (username === defaultAdminUser && password === defaultAdminPass) {
+    // 2. Only allow default credentials if NO user exists in the database yet (first-time setup)
+    //    or if running intentionally in USE_MEMORY_DB=true mode without a database.
+    const allowDefaultBootstrap =
+      (dbAvailable && userCount === 0) ||
+      (!dbAvailable && process.env.USE_MEMORY_DB === 'true');
+
+    if (allowDefaultBootstrap && trimmedUsername === defaultAdminUser && password === defaultAdminPass) {
+      if (dbAvailable) {
+        const created = await User.create({
+          username: defaultAdminUser,
+          password: defaultAdminPass,
+          role: 'admin',
+        });
+        const token = generateToken(created._id, created.username);
+        return res.json({
+          success: true,
+          token,
+          user: {
+            id: created._id,
+            username: created.username,
+            role: created.role,
+          },
+        });
+      }
+
       const token = generateToken('default-admin-id', defaultAdminUser);
       return res.json({
         success: true,
@@ -109,12 +139,18 @@ export const updateCredentials = async (req, res) => {
     const defaultAdminPass = process.env.ADMIN_PASSWORD || 'admin123';
 
     let user = null;
+    let userCount = 0;
+
     try {
-      if (req.user?.id && req.user.id !== 'default-admin-id') {
+      userCount = await User.countDocuments();
+      if (req.user?.id && mongoose.Types.ObjectId.isValid(req.user.id)) {
         user = await User.findById(req.user.id);
       }
+      if (!user && req.user?.username) {
+        user = await User.findOne({ username: req.user.username });
+      }
       if (!user) {
-        user = await User.findOne({ username: req.user?.username || defaultAdminUser });
+        user = await User.findOne({ role: 'admin' });
       }
     } catch {
       user = null;
@@ -166,39 +202,33 @@ export const updateCredentials = async (req, res) => {
       });
     }
 
-    // Fallback if admin was not yet written to DB
-    if (currentPassword === defaultAdminPass) {
+    // Only bootstrap a new DB user if no user exists in the database at all
+    if (userCount === 0 && currentPassword === defaultAdminPass) {
       const updatedUsername = (newUsername && newUsername.trim()) || defaultAdminUser;
-      try {
-        const newUser = await User.create({
-          username: updatedUsername,
-          password: (newPassword && newPassword.trim()) || defaultAdminPass,
-          role: 'admin',
-        });
-        const token = generateToken(newUser._id, newUser.username);
-        return res.json({
-          success: true,
-          message: 'Credentials updated successfully',
-          token,
-          user: {
-            id: newUser._id,
-            username: newUser.username,
-            role: newUser.role,
-          },
-        });
-      } catch {
-        const token = generateToken('default-admin-id', updatedUsername);
-        return res.json({
-          success: true,
-          message: 'Credentials updated in current session',
-          token,
-          user: {
-            id: 'default-admin-id',
-            username: updatedUsername,
-            role: 'admin',
-          },
+      const updatedPassword = (newPassword && newPassword.trim()) || defaultAdminPass;
+      if (updatedPassword.length < 4) {
+        return res.status(400).json({
+          success: false,
+          message: 'New password must be at least 4 characters long',
         });
       }
+
+      const newUser = await User.create({
+        username: updatedUsername,
+        password: updatedPassword,
+        role: 'admin',
+      });
+      const token = generateToken(newUser._id, newUser.username);
+      return res.json({
+        success: true,
+        message: 'Credentials updated successfully',
+        token,
+        user: {
+          id: newUser._id,
+          username: newUser.username,
+          role: newUser.role,
+        },
+      });
     }
 
     return res.status(401).json({
@@ -214,4 +244,3 @@ export const updateCredentials = async (req, res) => {
     });
   }
 };
-

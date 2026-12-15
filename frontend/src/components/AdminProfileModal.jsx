@@ -132,7 +132,7 @@ export default function AdminProfileModal({ isOpen, onClose, onNotify }) {
                 <FiKey className="w-3.5 h-3.5 text-amber-600" />
                 <span>Current Password <span className="text-rose-500">*</span></span>
               </span>
-              <span className="text-[10px] text-stone-400 font-normal">Default: admin123</span>
+              <span className="text-[10px] text-stone-400 font-normal">Required for verification</span>
             </label>
             <div className="relative">
               <input

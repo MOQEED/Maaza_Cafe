@@ -37,11 +37,6 @@ export default function Login() {
     }
   };
 
-  const fillDefault = () => {
-    setUsername('admin');
-    setPassword('admin123');
-  };
-
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 py-8 sm:py-12 min-h-[82vh] flex items-center justify-center animate-fade-in">
       <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-amber-500/25 shadow-[0_24px_60px_-15px_rgba(32,20,12,0.38)] bg-[var(--bg-card)]">
@@ -174,15 +169,9 @@ export default function Login() {
                 </button>
               </form>
 
-              {/* Default Credential helper */}
-              <div className="text-center pt-3 border-t border-[var(--border-subtle)]">
-                <button
-                  type="button"
-                  onClick={fillDefault}
-                  className="text-xs text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:underline transition-colors font-semibold cursor-pointer"
-                >
-                  ✨ Click here to auto-fill default admin credentials
-                </button>
+              {/* Helper note */}
+              <div className="text-center pt-3 border-t border-[var(--border-subtle)] text-xs text-stone-500 dark:text-stone-400">
+                Sign in with your configured manager credentials
               </div>
             </div>
           </Tilt3DCard>
