@@ -908,13 +908,17 @@ export const fetchDashboardStats = async () => {
 };
 
 // ==========================================
-// 6. ADMIN CREDENTIALS
+// 6. ADMIN CREDENTIALS & STORAGE
 // ==========================================
 export const updateAdminCredentials = async ({ currentPassword, newUsername, newPassword }) => {
   return await request('/api/admin/change-credentials', {
     method: 'PUT',
     body: { currentPassword, newUsername, newPassword },
   });
+};
+
+export const fetchStorageStats = async () => {
+  return await request('/api/admin/storage');
 };
 
 // ==========================================

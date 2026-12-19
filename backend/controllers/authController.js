@@ -244,3 +244,86 @@ export const updateCredentials = async (req, res) => {
     });
   }
 };
+
+// @desc Get MongoDB Atlas database storage usage & remaining free quota
+// @route GET /api/admin/storage
+export const getStorageStats = async (req, res) => {
+  const FREE_TIER_LIMIT_BYTES = 512 * 1024 * 1024; // 512 MB MongoDB Atlas M0
+
+  try {
+    if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+      return res.json({
+        success: true,
+        data: {
+          connected: false,
+          dbName: 'in-memory',
+          limitBytes: FREE_TIER_LIMIT_BYTES,
+          usedBytes: 0,
+          dataBytes: 0,
+          storageBytes: 0,
+          indexBytes: 0,
+          remainingBytes: FREE_TIER_LIMIT_BYTES,
+          usedPercent: 0,
+          collections: 0,
+          totalDocuments: 0,
+          breakdown: [],
+        },
+      });
+    }
+
+    const db = mongoose.connection.db;
+    const stats = await db.stats();
+
+    const collectionLabels = [
+      { key: 'dailyitems', label: 'Daily Items' },
+      { key: 'todaybills', label: "Today's Bills" },
+      { key: 'billhistories', label: 'Bills History' },
+      { key: 'spendings', label: 'Spending' },
+      { key: 'notes', label: 'Shift Notes' },
+      { key: 'users', label: 'Admin Users' },
+    ];
+
+    const breakdown = await Promise.all(
+      collectionLabels.map(async ({ key, label }) => {
+        try {
+          const count = await db.collection(key).countDocuments();
+          return { key, label, count };
+        } catch {
+          return { key, label, count: 0 };
+        }
+      })
+    );
+
+    const dataBytes = Number(stats.dataSize) || 0;
+    const storageBytes = Number(stats.storageSize) || 0;
+    const indexBytes = Number(stats.indexSize) || 0;
+    const usedBytes = storageBytes + indexBytes || dataBytes;
+    const remainingBytes = Math.max(0, FREE_TIER_LIMIT_BYTES - usedBytes);
+    const usedPercent = Number(((usedBytes / FREE_TIER_LIMIT_BYTES) * 100).toFixed(2));
+
+    return res.json({
+      success: true,
+      data: {
+        connected: true,
+        dbName: stats.db || db.databaseName,
+        limitBytes: FREE_TIER_LIMIT_BYTES,
+        usedBytes,
+        dataBytes,
+        storageBytes,
+        indexBytes,
+        remainingBytes,
+        usedPercent,
+        collections: Number(stats.collections) || breakdown.length,
+        totalDocuments: Number(stats.objects) || 0,
+        breakdown,
+      },
+    });
+  } catch (error) {
+    console.error('getStorageStats error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve storage statistics',
+      error: error.message,
+    });
+  }
+};
