@@ -11,10 +11,36 @@ const COOKIE_OPTIONS = {
 };
 
 /**
+ * Check if a JWT token is expired (returns false for non-JWT tokens)
+ */
+export const isTokenExpired = (token) => {
+  if (!token || typeof token !== 'string') return true;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    if (payload?.exp && typeof payload.exp === 'number') {
+      return payload.exp * 1000 <= Date.now();
+    }
+    return false;
+  } catch {
+    return false;
+  }
+};
+
+/**
  * Get the stored authentication token from cookies (with localStorage fallback)
+ * Clears and returns null if the JWT has expired.
  */
 export const getAuthToken = () => {
-  return Cookies.get(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || null;
+  const token = Cookies.get(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || null;
+  if (token && isTokenExpired(token)) {
+    removeAuthToken();
+    removeUserData();
+    return null;
+  }
+  return token;
 };
 
 /**

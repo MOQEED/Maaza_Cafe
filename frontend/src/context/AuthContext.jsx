@@ -32,6 +32,15 @@ export const AuthProvider = ({ children }) => {
     }
   }, [user]);
 
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      setToken(null);
+      setUser(null);
+    };
+    window.addEventListener('maaza:auth-expired', handleAuthExpired);
+    return () => window.removeEventListener('maaza:auth-expired', handleAuthExpired);
+  }, []);
+
   const login = async (username, password) => {
     const apiUrl = import.meta.env.VITE_API_URL || '';
     try {

@@ -6,7 +6,7 @@ const generateToken = (id, username) => {
   return jwt.sign(
     { id, username },
     process.env.JWT_SECRET || 'maaza_super_secret_cafe_jwt_key_2026_secure',
-    { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
+    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 };
 

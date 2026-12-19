@@ -33,9 +33,10 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !error.config?.url?.includes('/api/login')) {
       removeAuthToken();
       removeUserData();
+      window.dispatchEvent(new Event('maaza:auth-expired'));
     }
     return Promise.reject(error);
   }
